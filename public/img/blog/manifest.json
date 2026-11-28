@@ -376,5 +376,11 @@
     "localPath": "/img/blog/postes-vacants-entreprises-chasse-tetes-recrutement.webp",
     "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/postes-vacants-entreprises-chasse-tetes-recrutement.webp",
     "bytes": 32930
+  },
+  "salaires-metiers-benchmark-grille-remuneration": {
+    "slug": "salaires-metiers-benchmark-grille-remuneration",
+    "localPath": "/img/blog/salaires-metiers-benchmark-grille-remuneration.webp",
+    "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/salaires-metiers-benchmark-grille-remuneration.webp",
+    "bytes": 31918
   }
 }
