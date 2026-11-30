@@ -382,5 +382,11 @@
     "localPath": "/img/blog/salaires-metiers-benchmark-grille-remuneration.webp",
     "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/salaires-metiers-benchmark-grille-remuneration.webp",
     "bytes": 31918
+  },
+  "veille-marches-publics-boamp-pme-candidature": {
+    "slug": "veille-marches-publics-boamp-pme-candidature",
+    "localPath": "/img/blog/veille-marches-publics-boamp-pme-candidature.webp",
+    "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/veille-marches-publics-boamp-pme-candidature.webp",
+    "bytes": 31104
   }
 }
