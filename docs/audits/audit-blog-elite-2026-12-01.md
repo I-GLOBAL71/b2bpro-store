@@ -7,4 +7,4 @@
 
 | Rang | Score | Slug | Mots | SEO (30) | GEO (25) | Humain (25) | CRO (10) | Médias (10) | Statut |
 |---|---|---|---|---|---|---|---|---|---|
-| **S+** | **98/100** | `liste-exposants-salons-b2b-prospection-rentable` | 969 | 30/30 | 25/25 | 23/25 | 10/10 | 10/10 | ✓ Validé |
+| **S+** | **98/100** | `comparatif-tarifs-logiciels-saas-options-cachees` | 972 | 30/30 | 25/25 | 23/25 | 10/10 | 10/10 | ✓ Validé |
