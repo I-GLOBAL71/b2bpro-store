@@ -83,6 +83,7 @@ export function HeroSection({ stats, hero }: { stats: HeroStats; hero: HeroConte
                 <Link
                   key={k}
                   href={`/services?q=${encodeURIComponent(k)}`}
+                  rel="nofollow"
                   className="rounded-full border border-stone-800 bg-stone-900/60 px-3 py-1 transition-colors hover:border-emerald-500/50 hover:text-emerald-300"
                 >
                   {k}

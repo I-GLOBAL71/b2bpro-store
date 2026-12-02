@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronRight } from "lucide-react";
 import { ServiceCard } from "@/components/site/service-card";
 import { parseThumbUrls } from "@/lib/contracts";
 import { PoleIcon } from "@/components/site/pole-icon";
-import { getServices } from "@/lib/queries";
+import { getBlogPostsForPole, getSellersForPole, getServices } from "@/lib/queries";
 import { POLE_LABELS, POLE_DESCRIPTIONS, POLE_ICONS, POLE_ACCENTS, POLE_DESCRIPTIONS as POLE_DESC, SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,11 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   const { slug } = await params;
   if (!POLE_LABELS[slug]) notFound();
 
-  const { items, total } = await getServices({ pole: slug, sort: "popularity", perPage: 60 });
+  const [{ items, total }, poleSellers, polePosts] = await Promise.all([
+    getServices({ pole: slug, sort: "popularity", perPage: 60 }),
+    getSellersForPole(slug),
+    getBlogPostsForPole(slug, 6),
+  ]);
   const accent = POLE_ACCENTS[slug];
 
   const collectionJsonLd = {
@@ -113,6 +118,80 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
               />
             ))}
           </div>
+        )}
+
+        {/* Maillage interne vers les vendeurs du pôle */}
+        {poleSellers.length > 0 && (
+          <section className="mt-14 border-t border-border pt-10" aria-labelledby="pole-sellers">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="pole-sellers" className="text-xl font-bold tracking-tight">
+                Experts vérifiés en {POLE_LABELS[slug]}
+              </h2>
+              <Link href="/vendeurs" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-primary hover:underline">
+                Tous les experts <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {poleSellers.map((seller) => (
+                <Link
+                  key={seller.slug}
+                  href={`/vendeurs/${seller.slug}`}
+                  className="card-hover flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                >
+                  <Image
+                    src={seller.avatarUrl ?? `/avatars/${seller.slug}.svg`}
+                    alt={`Avatar de ${seller.name}`}
+                    width={44}
+                    height={44}
+                    className="h-11 w-11 shrink-0 rounded-xl border border-border object-cover"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-bold">{seller.name}</p>
+                    <p className="truncate text-[12px] text-muted-foreground">{seller.countryLabel}</p>
+                    <p className="text-[11.5px] font-medium text-primary">
+                      {seller.rating.toString().replace(".", ",")}/5 ({seller.reviewsCount} avis)
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Maillage interne vers les guides du blog du pôle */}
+        {polePosts.length > 0 && (
+          <section className="mt-12 border-t border-border pt-10" aria-labelledby="pole-guides">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="pole-guides" className="text-xl font-bold tracking-tight">
+                Guides & articles associés
+              </h2>
+              <Link href="/blog" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-primary hover:underline">
+                Tout le blog <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {polePosts.map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/blog/${p.slug}`}
+                  className="card-hover flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+                >
+                  <span className="text-[11.5px] font-semibold uppercase tracking-wider text-primary">
+                    {p.category}
+                  </span>
+                  <h3 className="mt-2 line-clamp-2 text-[15px] font-bold leading-snug">{p.title}</h3>
+                  <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{p.excerpt}</p>
+                  <div className="mt-auto flex items-center justify-between pt-4 text-[12px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                      {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" }).format(p.publishedAt)}
+                    </span>
+                    <span className="font-semibold text-primary">{p.readMinutes} min →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </>

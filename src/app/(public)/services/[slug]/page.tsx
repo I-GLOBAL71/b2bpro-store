@@ -20,7 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 import { db } from "@/lib/db";
-import { getServiceBySlug, getRelatedServices } from "@/lib/queries";
+import { getBlogPostsForPole, getServiceBySlug, getRelatedServices } from "@/lib/queries";
 import { getPayPalConfig } from "@/lib/env";
 import { getAuthProvidersStatus, isAuthRequiredForOrders } from "@/lib/auth";
 import { parseThumbUrls } from "@/lib/contracts";
@@ -148,7 +148,10 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
   const svc = await getServiceBySlug(slug);
   if (!svc) notFound();
 
-  const related = await getRelatedServices(svc.poleSlug, svc.id, 4);
+  const [related, relatedPosts] = await Promise.all([
+    getRelatedServices(svc.poleSlug, svc.id, 4),
+    getBlogPostsForPole(svc.poleSlug, 3),
+  ]);
   const features = JSON.parse(svc.features) as string[];
   const deliverables = JSON.parse(svc.deliverables) as string[];
   const process = JSON.parse(svc.process) as { step: number; title: string; detail: string }[];
@@ -616,13 +619,14 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
               </div>
             </section>
 
-            {/* Mots-clés (maillage interne + SEO) */}
+            {/* Mots-clés (maillage interne + SEO — nofollow sur ?q= pour préserver le budget de crawl) */}
             <div className="mt-10 flex flex-wrap gap-2 border-t border-border pt-6">
               <span className="text-[12.5px] font-semibold text-muted-foreground">Recherches associées :</span>
               {[keywords.primary, ...keywords.secondary.slice(0, 5)].map((k) => (
                 <Link
                   key={k}
                   href={`/services?q=${encodeURIComponent(k)}`}
+                  rel="nofollow"
                   className="rounded-full border border-border bg-muted/50 px-3 py-1 text-[12px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
                 >
                   {k}
@@ -767,6 +771,38 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
                     variant: i % 3,
                   }}
                 />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Guides du blog associés au pôle (maillage bidirectionnel services ↔ blog) */}
+        {relatedPosts.length > 0 && (
+          <section className="mt-12 border-t border-border pt-10" aria-labelledby="related-guides-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="related-guides-title" className="text-xl font-bold tracking-tight">
+                Guides & méthodes pour aller plus loin
+              </h2>
+              <Link href="/blog" className="text-[13.5px] font-semibold text-primary hover:underline">
+                Tous les guides →
+              </Link>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {relatedPosts.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="card-hover flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+                >
+                  <span className="text-[11.5px] font-semibold uppercase tracking-wider text-primary">
+                    {post.category}
+                  </span>
+                  <h3 className="mt-2 line-clamp-2 text-[14.5px] font-bold leading-snug">{post.title}</h3>
+                  <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{post.excerpt}</p>
+                  <span className="mt-auto pt-3 text-[12px] font-semibold text-primary">
+                    Lire le guide ({post.readMinutes} min) →
+                  </span>
+                </Link>
               ))}
             </div>
           </section>

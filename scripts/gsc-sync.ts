@@ -25,6 +25,7 @@ import {
 } from "../src/lib/gsc";
 import { db } from "../src/lib/db";
 import { getSiteUrl } from "../src/lib/env";
+import { POLE_LABELS } from "../src/lib/site";
 
 function printHelp() {
   console.log(`
@@ -217,18 +218,23 @@ async function main() {
       console.log(`   ✓ Propriété ${prop} : Sitemap notifié (HTTP ${smRes.status})`);
     }
 
-    // 2. Collecte de toutes les URLs
-    const [posts, services] = await Promise.all([
+    // 2. Collecte de toutes les URLs canoniques (accueil, pôles, blog, services, vendeurs)
+    const [posts, services, sellers] = await Promise.all([
       db.blogPost.findMany({ select: { slug: true } }),
       db.service.findMany({ select: { slug: true } }),
+      db.seller.findMany({ select: { slug: true } }),
     ]);
 
     const allUrls = [
       `${siteUrl}/`,
       `${siteUrl}/services`,
       `${siteUrl}/blog`,
+      `${siteUrl}/vendeurs`,
+      `${siteUrl}/support`,
+      ...Object.keys(POLE_LABELS).map((slug) => `${siteUrl}/categories/${slug}`),
       ...posts.map((p) => `${siteUrl}/blog/${p.slug}`),
       ...services.map((s) => `${siteUrl}/services/${s.slug}`),
+      ...sellers.map((s) => `${siteUrl}/vendeurs/${s.slug}`),
     ];
 
     console.log(`\n→ [2/3] Notification IndexNow pour ${allUrls.length} URLs (moteurs de recherche universels)...`);

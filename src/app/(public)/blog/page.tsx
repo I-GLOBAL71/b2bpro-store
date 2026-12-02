@@ -19,7 +19,17 @@ function formatDate(d: Date): string {
 }
 
 export default async function BlogPage() {
-  const posts = await db.blogPost.findMany({ orderBy: [{ publishedAt: "desc" }] });
+  const posts = await db.blogPost.findMany({
+    orderBy: [{ publishedAt: "desc" }],
+    select: {
+      slug: true,
+      title: true,
+      excerpt: true,
+      category: true,
+      readMinutes: true,
+      publishedAt: true,
+    },
+  });
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">

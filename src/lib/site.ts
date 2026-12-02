@@ -173,6 +173,72 @@ export const POLE_ICONS: Record<string, string> = {
   "logistique-franchises": "truck",
 };
 
+/**
+ * Maillage éditorial unifié : associe chaque catégorie d'article (BlogPost.category)
+ * aux pôles de services (Service.poleSlug) correspondants.
+ * Couvre toutes les variantes historiques et récentes du blog afin qu'aucun article
+ * ne soit orphelin de services associés ni absent des pages catégories/services.
+ */
+export const BLOG_CATEGORY_POLES: Record<string, string[]> = {
+  "Prospection & Croissance": ["b2b-sales-intelligence", "evenementiel-marches-publics"],
+  "Prospection & Données B2B": ["b2b-sales-intelligence"],
+  "Prospection & Vente": ["b2b-sales-intelligence"],
+  "B2B Sales Intelligence": ["b2b-sales-intelligence"],
+  "SEO & Visibilité IA": ["seo-geo-medias", "ia-rag-data"],
+  "SEO, GEO & Médias": ["seo-geo-medias"],
+  "IA, RAG & Data": ["ia-rag-data"],
+  "Immobilier": ["immobilier-local"],
+  "Immobilier & Local": ["immobilier-local"],
+  "Métiers & Carrière": ["rh-recrutement"],
+  "RH & Recrutement": ["rh-recrutement"],
+  "Recrutement & RH": ["rh-recrutement"],
+  "Marketing & Influence": ["social-media-influence"],
+  "Social Media & Influence": ["social-media-influence"],
+  "E-commerce": ["ecommerce-pricing"],
+  "E-commerce & Pricing": ["ecommerce-pricing"],
+  "E-commerce & Prix": ["ecommerce-pricing"],
+  "Grandes Entreprises": ["grandes-entreprises"],
+  "Grandes Entreprises & Finance": ["grandes-entreprises"],
+  "Tourisme & Hôtellerie": ["hotellerie-tourisme"],
+  "Hôtellerie & Tourisme": ["hotellerie-tourisme"],
+  "Formation & Santé": ["formation-sante"],
+  "Logistique & Franchises": ["logistique-franchises"],
+  "SaaS & Tech": ["saas-tech"],
+  "Grand Public & Quotidien": ["grand-public"],
+  "Événementiel & Marchés": ["evenementiel-marches-publics"],
+  "Événementiel & Marchés Publics": ["evenementiel-marches-publics"],
+  "Sujets Stratégiques Transverses": ["b2b-sales-intelligence", "ia-rag-data"],
+};
+
+/** Retourne les pôles associés à une catégorie d'article de blog (fallback sémantique inclus). */
+export function getPolesForBlogCategory(category: string): string[] {
+  const direct = BLOG_CATEGORY_POLES[category];
+  if (direct) return direct;
+  const n = category.toLowerCase();
+  if (n.includes("e-commerce") || n.includes("prix")) return ["ecommerce-pricing"];
+  if (n.includes("immobilier")) return ["immobilier-local"];
+  if (n.includes("seo") || n.includes("geo") || n.includes("média")) return ["seo-geo-medias"];
+  if (n.includes("ia") || n.includes("rag") || n.includes("data")) return ["ia-rag-data"];
+  if (n.includes("rh") || n.includes("recrut") || n.includes("métier")) return ["rh-recrutement"];
+  if (n.includes("influence") || n.includes("social") || n.includes("marketing")) return ["social-media-influence"];
+  if (n.includes("prospection") || n.includes("b2b")) return ["b2b-sales-intelligence"];
+  if (n.includes("entreprise") || n.includes("finance")) return ["grandes-entreprises"];
+  if (n.includes("saas") || n.includes("tech")) return ["saas-tech"];
+  if (n.includes("formation") || n.includes("santé")) return ["formation-sante"];
+  if (n.includes("logistique") || n.includes("franchise")) return ["logistique-franchises"];
+  if (n.includes("hôtel") || n.includes("tourisme")) return ["hotellerie-tourisme"];
+  if (n.includes("événement") || n.includes("marché")) return ["evenementiel-marches-publics"];
+  if (n.includes("grand public")) return ["grand-public"];
+  return ["b2b-sales-intelligence"];
+}
+
+/** Retourne toutes les catégories d'articles de blog rattachées à un pôle donné. */
+export function getBlogCategoriesForPole(poleSlug: string): string[] {
+  return Object.entries(BLOG_CATEGORY_POLES)
+    .filter(([, poles]) => poles.includes(poleSlug))
+    .map(([category]) => category);
+}
+
 export function defaultMetadata(): Metadata {
   const googleVerification = getGoogleSiteVerification();
   return {

@@ -13,12 +13,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const now = new Date();
+  const latestService = services.reduce((max, s) => (s.createdAt > max ? s.createdAt : max), new Date(0));
+  const latestPost = posts.reduce((max, p) => (p.publishedAt > max ? p.publishedAt : max), new Date(0));
+  const latestSeller = sellers.reduce((max, s) => (s.createdAt > max ? s.createdAt : max), new Date(0));
+  const latestContent = new Date(Math.max(latestService.getTime(), latestPost.getTime(), latestSeller.getTime())) || now;
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: SITE.url, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${SITE.url}/services`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
-    { url: `${SITE.url}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE.url}/support`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: SITE.url, lastModified: latestContent.getTime() > 0 ? latestContent : now, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE.url}/services`, lastModified: latestService.getTime() > 0 ? latestService : now, changeFrequency: "daily", priority: 0.95 },
+    { url: `${SITE.url}/blog`, lastModified: latestPost.getTime() > 0 ? latestPost : now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE.url}/vendeurs`, lastModified: latestSeller.getTime() > 0 ? latestSeller : now, changeFrequency: "weekly", priority: 0.75 },
+    { url: `${SITE.url}/support`, lastModified: latestContent.getTime() > 0 ? latestContent : now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   // Catégories : lastmod = date du service le plus récent du pôle (fallback : jour).

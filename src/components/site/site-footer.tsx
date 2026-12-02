@@ -40,7 +40,7 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-border bg-stone-950 text-stone-300">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <Link href="/" className="flex items-center gap-2.5" aria-label="b2bpro.store : accueil">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-300 text-[15px] font-black text-stone-950">
                 B
@@ -60,10 +60,10 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <nav className="lg:col-span-2" aria-label="Pôles de services">
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-stone-500">Pôles phares</h3>
-            <ul className="mt-4 space-y-2.5 text-[13.5px]">
-              {Object.entries(POLE_LABELS).slice(0, 7).map(([slug, label]) => (
+          <nav className="lg:col-span-4" aria-label="Pôles de services">
+            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-stone-500">Tous nos pôles</h3>
+            <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2.5 text-[13.5px] sm:grid-cols-2">
+              {Object.entries(POLE_LABELS).map(([slug, label]) => (
                 <li key={slug}>
                   <Link href={`/categories/${slug}`} className="transition-colors hover:text-emerald-400">
                     {label}
@@ -77,6 +77,7 @@ export function SiteFooter() {
             <h3 className="text-[12px] font-semibold uppercase tracking-wider text-stone-500">Plateforme</h3>
             <ul className="mt-4 space-y-2.5 text-[13.5px]">
               <li><Link href="/services" className="transition-colors hover:text-emerald-400">Tous les services</Link></li>
+              <li><Link href="/vendeurs" className="transition-colors hover:text-emerald-400">Experts vérifiés</Link></li>
               <li><Link href="/categories/ia-rag-data" className="transition-colors hover:text-emerald-400">IA & Data</Link></li>
               <li><Link href="/categories/seo-geo-medias" className="transition-colors hover:text-emerald-400">SEO & GEO IA</Link></li>
               <li><Link href="/blog" className="transition-colors hover:text-emerald-400">Blog</Link></li>
@@ -84,7 +85,7 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <h3 className="text-[12px] font-semibold uppercase tracking-wider text-stone-500">
               La newsletter des décideurs francophones
             </h3>

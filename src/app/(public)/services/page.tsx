@@ -10,12 +10,56 @@ import { getServices, getPolesWithCounts } from "@/lib/queries";
 import { POLE_LABELS, POLE_ICONS, POLE_ACCENTS, SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Catalogue complet des services digitaux B2B, dès 20 €",
-  description:
-    "Explorez tous les services B2B de b2bpro.store : veille concurrentielle, génération de leads, IA & RAG, SEO local, immobilier, e-commerce… Filtrez par pôle, prix et note. Livraison 2-3 jours, paiement sécurisé.",
-  alternates: { canonical: "/services" },
-};
+interface SearchParams {
+  q?: string;
+  pole?: string;
+  sort?: string;
+  page?: string;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const page = Math.max(1, parseInt(sp.page || "1", 10) || 1);
+  const hasQueryOrSort = Boolean(sp.q?.trim() || sp.sort?.trim());
+  const validPole = sp.pole && POLE_LABELS[sp.pole] ? sp.pole : undefined;
+
+  if (hasQueryOrSort) {
+    return {
+      title: sp.q?.trim()
+        ? `Recherche « ${sp.q.trim()} » — Catalogue des services B2B`
+        : "Catalogue complet des services digitaux B2B, dès 20 €",
+      description:
+        "Explorez tous les services B2B de b2bpro.store : veille concurrentielle, génération de leads, IA & RAG, SEO local, immobilier, e-commerce… Livraison 2-3 jours, paiement sécurisé.",
+      alternates: { canonical: "/services" },
+      robots: { index: false, follow: true },
+    };
+  }
+
+  if (validPole) {
+    return {
+      title: `${POLE_LABELS[validPole]} : services experts dès 20 €`,
+      description:
+        "Explorez tous les services B2B de b2bpro.store : veille concurrentielle, génération de leads, IA & RAG, SEO local, immobilier, e-commerce… Livraison 2-3 jours, paiement sécurisé.",
+      alternates: { canonical: `/categories/${validPole}` },
+      robots: { index: false, follow: true },
+    };
+  }
+
+  return {
+    title:
+      page > 1
+        ? `Catalogue des services digitaux B2B — Page ${page}`
+        : "Catalogue complet des services digitaux B2B, dès 20 €",
+    description:
+      "Explorez tous les services B2B de b2bpro.store : veille concurrentielle, génération de leads, IA & RAG, SEO local, immobilier, e-commerce… Filtrez par pôle, prix et note. Livraison 2-3 jours, paiement sécurisé.",
+    alternates: { canonical: page > 1 ? `/services?page=${page}` : "/services" },
+    robots: { index: true, follow: true },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -26,13 +70,6 @@ const SORTS = [
   { value: "price-asc", label: "Prix croissant" },
   { value: "price-desc", label: "Prix décroissant" },
 ];
-
-interface SearchParams {
-  q?: string;
-  pole?: string;
-  sort?: string;
-  page?: string;
-}
 
 export default async function ServicesPage({
   searchParams,
@@ -129,6 +166,7 @@ export default async function ServicesPage({
             <Link
               key={s.value}
               href={buildUrl({ sort: s.value, page: undefined })}
+              rel="nofollow"
               className={cn(
                 "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
                 (sp.sort || "popularity") === s.value
@@ -146,6 +184,7 @@ export default async function ServicesPage({
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filtrer par pôle">
         <Link
           href={buildUrl({ pole: undefined, page: undefined })}
+          rel={sp.q || sp.sort ? "nofollow" : undefined}
           className={cn(
             "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
             !sp.pole
@@ -157,10 +196,12 @@ export default async function ServicesPage({
         </Link>
         {Object.entries(POLE_LABELS).map(([slug, label]) => {
           const active = sp.pole === slug;
+          const useCanonicalCategory = !sp.q && !sp.sort;
           return (
             <Link
               key={slug}
-              href={buildUrl({ pole: slug, page: undefined })}
+              href={useCanonicalCategory ? `/categories/${slug}` : buildUrl({ pole: slug, page: undefined })}
+              rel={useCanonicalCategory ? undefined : "nofollow"}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
                 active
@@ -232,7 +273,12 @@ export default async function ServicesPage({
         <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
           {page > 1 && (
             <Button asChild variant="outline" size="sm" className="rounded-full">
-              <Link href={pageUrl(page - 1)} rel="prev">Précédent</Link>
+              <Link
+                href={pageUrl(page - 1)}
+                rel={sp.q || sp.sort || sp.pole ? "nofollow prev" : "prev"}
+              >
+                Précédent
+              </Link>
             </Button>
           )}
           {Array.from({ length: Math.min(pages, 7) }, (_, i) => {
@@ -248,14 +294,23 @@ export default async function ServicesPage({
                 variant={p === page ? "default" : "outline"}
                 className="rounded-full"
               >
-                <Link href={pageUrl(p)} aria-current={p === page ? "page" : undefined}>
+                <Link
+                  href={pageUrl(p)}
+                  rel={sp.q || sp.sort || sp.pole ? "nofollow" : undefined}
+                  aria-current={p === page ? "page" : undefined}
+                >
                   {p}
                 </Link>
               </Button>
             ))}
           {page < pages && (
             <Button asChild variant="outline" size="sm" className="rounded-full">
-              <Link href={pageUrl(page + 1)} rel="next">Suivant</Link>
+              <Link
+                href={pageUrl(page + 1)}
+                rel={sp.q || sp.sort || sp.pole ? "nofollow next" : "next"}
+              >
+                Suivant
+              </Link>
             </Button>
           )}
         </nav>

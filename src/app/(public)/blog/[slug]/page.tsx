@@ -5,7 +5,7 @@ import { CalendarDays, Clock, ChevronRight, User } from "lucide-react";
 import { db } from "@/lib/db";
 import { Markdown } from "@/components/site/markdown";
 import { Button } from "@/components/ui/button";
-import { POLE_ACCENTS, SITE, formatPrice } from "@/lib/site";
+import { POLE_ACCENTS, SITE, formatPrice, getPolesForBlogCategory } from "@/lib/site";
 import { getBlogCoverUrl } from "@/lib/blog-image";
 
 export const dynamic = "force-dynamic";
@@ -42,25 +42,6 @@ function extractMarkdownFaq(md: string): { question: string; answer: string }[] 
   }
   return items.slice(0, 8);
 }
-
-/**
- * Maillage éditorial → catalogue : pôles (poleSlug des fiches Service) concernés
- * par chaque catégorie d'article du blog (BlogPost.category — pas de liaison en
- * base, la correspondance est éditoriale). Les articles cités par les IA exposent
- * ainsi immédiatement les liens absolus des services associés.
- */
-const CATEGORY_POLES: Record<string, string[]> = {
-  "Prospection & Croissance": ["b2b-sales-intelligence", "evenementiel-marches-publics"],
-  "SEO & Visibilité IA": ["seo-geo-medias", "ia-rag-data"],
-  "Immobilier": ["immobilier-local"],
-  "Métiers & Carrière": ["rh-recrutement"],
-  "Marketing & Influence": ["social-media-influence"],
-  "E-commerce": ["ecommerce-pricing"],
-  "Grandes Entreprises & Finance": ["grandes-entreprises"],
-  "Tourisme & Hôtellerie": ["hotellerie-tourisme"],
-  "Formation & Santé": ["formation-sante"],
-  "Logistique & Franchises": ["logistique-franchises"],
-};
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
@@ -103,23 +84,50 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
   const post = await db.blogPost.findUnique({ where: { slug } });
   if (!post) notFound();
 
-  const others = await db.blogPost.findMany({
-    where: { slug: { not: post.slug } },
-    take: 3,
-    orderBy: [{ publishedAt: "desc" }],
-  });
+  const concernedPoles = getPolesForBlogCategory(post.category);
 
-  // Services concernés par l'article : pôles liés à sa catégorie, triés par
-  // ventes (salesCount desc), 4 maximum — liens absolus citables par les IA.
-  const concernedPoles = CATEGORY_POLES[post.category] ?? [];
-  const concernedServices = concernedPoles.length
-    ? await db.service.findMany({
-        where: { poleSlug: { in: concernedPoles } },
-        select: { slug: true, title: true, basePrice: true },
-        take: 4,
-        orderBy: [{ salesCount: "desc" }],
-      })
-    : [];
+  const [allMeta, concernedServices] = await Promise.all([
+    db.blogPost.findMany({
+      orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+      select: { slug: true, title: true, category: true, readMinutes: true },
+    }),
+    concernedPoles.length
+      ? db.service.findMany({
+          where: { poleSlug: { in: concernedPoles } },
+          select: { slug: true, title: true, basePrice: true },
+          take: 4,
+          orderBy: [{ salesCount: "desc" }],
+        })
+      : Promise.resolve([]),
+  ]);
+
+  // Maillage circulaire + thématique : chaque article relie ses voisins
+  // chronologiques (anneau connexe couvrant 100 % du blog) et un guide du même
+  // pôle éditorial, sans charger la colonne `content` des autres articles.
+  const idx = allMeta.findIndex((p) => p.slug === post.slug);
+  const picked: typeof allMeta = [];
+  const seen = new Set<string>([post.slug]);
+  const addCandidate = (cand: (typeof allMeta)[number] | undefined) => {
+    if (cand && !seen.has(cand.slug)) {
+      seen.add(cand.slug);
+      picked.push(cand);
+    }
+  };
+  if (allMeta.length > 1 && idx !== -1) {
+    addCandidate(allMeta[(idx + 1) % allMeta.length]);
+    addCandidate(allMeta[(idx - 1 + allMeta.length) % allMeta.length]);
+    const primaryPole = concernedPoles[0];
+    for (let offset = 2; offset < allMeta.length && picked.length < 3; offset++) {
+      const cand = allMeta[(idx + offset) % allMeta.length]!;
+      if (getPolesForBlogCategory(cand.category)[0] === primaryPole) {
+        addCandidate(cand);
+      }
+    }
+    for (let offset = 2; offset < allMeta.length && picked.length < 3; offset++) {
+      addCandidate(allMeta[(idx + offset) % allMeta.length]);
+    }
+  }
+  const others = picked.slice(0, 3);
 
   // Retire le H1 dupliqué du contenu (le header de page l'affiche déjà)
   const content = post.content.replace(/^#\s+.+\n+/, "");

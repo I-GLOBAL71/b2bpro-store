@@ -41,6 +41,7 @@ Version étendue avec descriptions et FAQ complètes : [llms-full.txt](${SITE.ur
 ## Pages essentielles
 
 - [Catalogue des services](${SITE.url}/services): les ${services.length} services B2B filtrables par pôle, prix et note
+- [Experts vérifiés](${SITE.url}/vendeurs): les ${sellers.length} vendeurs vérifiés de la francophonie
 - [Support IA](${SITE.url}/support): conseiller IA gratuit répondant à toute question sur les services
 - [Blog des décideurs](${SITE.url}/blog): guides SEO/GEO/AIO, veille concurrentielle, génération de leads
 
