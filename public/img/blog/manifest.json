@@ -425,16 +425,22 @@
     "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/audit-seo-local-pack-google-maps-etablissements.webp",
     "bytes": 31874
   },
-  "espionner-publicites-tiktok-meta-ads-concurrents": {
-    "slug": "espionner-publicites-tiktok-meta-ads-concurrents",
-    "localPath": "/img/blog/espionner-publicites-tiktok-meta-ads-concurrents.webp",
-    "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/espionner-publicites-tiktok-meta-ads-concurrents.webp",
-    "bytes": 31686
-  },
   "formations-eligibles-cpf-tarifs-programmes-audit": {
     "slug": "formations-eligibles-cpf-tarifs-programmes-audit",
     "localPath": "/img/blog/formations-eligibles-cpf-tarifs-programmes-audit.webp",
     "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/formations-eligibles-cpf-tarifs-programmes-audit.webp",
     "bytes": 30430
+  },
+  "comparatif-franchises-rentabilite-apport-personnel": {
+    "slug": "comparatif-franchises-rentabilite-apport-personnel",
+    "localPath": "/img/blog/comparatif-franchises-rentabilite-apport-personnel.webp",
+    "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/comparatif-franchises-rentabilite-apport-personnel.webp",
+    "bytes": 31724
+  },
+  "espionner-publicites-tiktok-meta-ads-concurrents": {
+    "slug": "espionner-publicites-tiktok-meta-ads-concurrents",
+    "localPath": "/img/blog/espionner-publicites-tiktok-meta-ads-concurrents.webp",
+    "blobUrl": "https://lr22nex73oduip5n.public.blob.vercel-storage.com/blog/espionner-publicites-tiktok-meta-ads-concurrents.webp",
+    "bytes": 31686
   }
 }
